@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Front Desk Dashboard — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+--bg:#0f172a; --sidebar:#0b1220; --card:#132033; --muted:#a8b8cc; --accent:#2563eb;
+--blue:#0ea5e9; --good:#16a34a; --danger:#dc2626; --glass: rgba(255,255,255,0.02);
+--radius:12px; --maxw:1200px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#071727,#04121a);color:#e6eef6;font-family:Poppins,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+.app{display:flex;min-height:100vh;align-items:stretch;justify-content:center;padding:28px}
+.frame{width:100%;max-width:var(--maxw);display:flex;gap:20px}
+.sidebar{width:260px;background:linear-gradient(180deg,var(--sidebar),#071827);padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#1e40af);display:grid;place-items:center;font-weight:800}
+.brand h1{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:13px}
+.nav{margin-top:18px;display:flex;flex-direction:column;gap:6px}
+.nav .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;color:var(--muted);cursor:pointer}
+.nav .item:hover{background:var(--glass);color:#fff}
+.nav .item.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(37,99,235,0.04));color:#fff}
+.nav i{width:34px;text-align:center;font-size:16px;color:var(--accent)}
+.workspace{flex:1;display:flex;flex-direction:column;gap:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+.search{display:flex;gap:12px;align-items:center}
+.search input{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px 12px;border-radius:10px;color:#e6eef6;min-width:300px}
+.content{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.00));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:60vh;overflow:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+.kpi{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.04));padding:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.kpi .meta{color:var(--muted);font-size:13px}
+.kpi .value{font-weight:700;font-size:20px;color:var(--accent)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.03));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:12px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+thead th{color:var(--muted);font-size:12px}
+tr:hover td{background:rgba(255,255,255,0.01)}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.pill.pending{background:#3a3b3d;color:#ffd78f}
+.pill.approved{background:#123b2a;color:#a8f0c7}
+.actions button{margin-right:8px;padding:8px 10px;border-radius:8px;border:0;cursor:pointer;color:#fff}
+.btn-approve{background:var(--good)}
+.btn-reject{background:var(--danger)}
+.btn-pdf{background:var(--blue)}
+.btn-pay{background:#0ea5a5}
+.muted-sm{color:var(--muted);font-size:13px}
+.columns{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+.btn.primary{background:var(--accent);color:#fff}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.sidebar{display:none}.workspace{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="frame">
+
+<aside class="sidebar">
+<div class="brand">
+  <div class="logo"><i class="fa-solid fa-concierge-bell"></i></div>
+  <div>
+    <h1>GrandVista</h1>
+    <div class="muted">Front Desk</div>
+  </div>
+</div>
+
+<nav class="nav" id="nav">
+  <div class="item active" data-view="dashboard"><i class="fa-solid fa-gauge"></i> <div class="muted-sm">Dashboard</div></div>
+  <div class="item" data-view="purchase-order"><i class="fa-solid fa-shopping-cart"></i> <div class="muted-sm">Purchase Order</div></div>
+  <div class="item" data-view="grn"><i class="fa-solid fa-truck"></i> <div class="muted-sm">Good Receive Note</div></div>
+  <div class="item" data-view="inventory"><i class="fa-solid fa-boxes"></i> <div class="muted-sm">Inventory</div></div>
+  <div class="item" data-view="supplier"><i class="fa-solid fa-handshake"></i> <div class="muted-sm">Supplier</div></div>
+  <div class="item" data-view="hotel-department"><i class="fa-solid fa-building"></i> <div class="muted-sm">Hotel - Department</div></div>
+  <div class="item" data-view="activity"><i class="fa-solid fa-clock-rotate-left"></i> <div class="muted-sm">Activity Log</div></div>
+  <div class="item" data-view="notifications"><i class="fa-solid fa-bell"></i> <div class="muted-sm">Notifications</div></div>
+  <div class="item" data-view="reports"><i class="fa-solid fa-chart-column"></i> <div class="muted-sm">Reports</div></div>
+  <div class="item" data-view="profile"><i class="fa-solid fa-user"></i> <div class="muted-sm">Profile</div></div>
+</nav>
+</aside>
+
+<section class="workspace">
+<div class="topbar">
+  <div class="search">
+    <i class="fa-solid fa-magnifying-glass" style="color:var(--muted);"></i>
+    <input id="search" placeholder="Search items, suppliers, POs..." />
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn ghost"><i class="fa-solid fa-bell"></i></button>
+    <div style="display:flex;flex-direction:column;align-items:flex-end">
+      <div style="font-weight:700">Jordan Lee</div>
+      <div class="muted-sm">Manager — Front Desk</div>
+    </div>
+    <button class="btn ghost"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+  </div>
+</div>
+
+<div class="content">
+<!-- DASHBOARD -->
+        <div class="view" id="view-dashboard">
+          <div class="kpis">
+            <div class="kpi card"><div><div class="meta">Pending POs</div><div class="value" id="kpi-pending">5</div></div><div class="muted-sm">Awaiting approval</div></div>
+            <div class="kpi card"><div><div class="meta">Low Stock Items</div><div class="value" id="kpi-lowstock">12</div></div><div class="muted-sm">Below 20 pcs</div></div>
+            <div class="kpi card"><div><div class="meta">Received GRNs</div><div class="value" id="kpi-grn">8</div></div><div class="muted-sm">This month</div></div>
+            <div class="kpi card"><div><div class="meta">Total Suppliers</div><div class="value" id="kpi-suppliers">24</div></div><div class="muted-sm">Active</div></div>
+          </div>
+          <div class="columns">
+            <div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="margin:0">Recent Purchase Orders</h3>
+                  <div class="muted-sm">View • Edit • Export PDF</div>
+                </div>
+                <table id="tbl-dashboard-po">
+                  <thead>
+                    <tr><th>PO No.</th><th>Supplier</th><th>Items</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div class="muted-sm" style="margin-top:8px">Showing sample demo rows. Replace with API calls</div>
+              </div>
+            </div>
+            <aside>
+              <div class="card" style="margin-bottom:12px">
+                <h4 style="margin:0 0 8px 0">Notifications</h4>
+                <div class="muted-sm">Low stock alert for towels (demo)</div>
+              </div>
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Quick Reports</h4>
+                <button class="btn ghost" style="width:100%;margin-bottom:8px" id="quickInventory">Inventory Report (Demo)</button>
+                <button class="btn ghost" style="width:100%" id="quickSupplier">Supplier List (Demo)</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+<!-- PURCHASE ORDER -->
+<div class="view" id="view-purchase-order" style="display:none">
+<div class="card" style="margin-bottom:20px">
+<h3>Approved Purchase Requests</h3>
+<table id="tbl-approved-pr">
+<thead><tr><th>PR No.</th><th>Requested By</th><th>Items</th><th>Date Approved</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>Created Purchase Orders</h3>
+<div style="margin-bottom:12px"><button class="btn primary">+ Create PO</button></div>
+<table id="tbl-created-po">
+<thead><tr><th>PO No.</th><th>Supplier</th><th>Items</th><th>Total Amount</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- GRN -->
+<div class="view" id="view-grn" style="display:none">
+<div class="card">
+<h3>Good Receive Notes</h3>
+<table id="tbl-grn">
+<thead><tr><th>GRN No.</th><th>PO No.</th><th>Supplier</th><th>Received Date</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- INVENTORY -->
+<div class="view" id="view-inventory" style="display:none">
+<div class="card">
+<h3>Inventory</h3>
+<input id="inventorySearch" placeholder="Search items (low stock <20 pcs)" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e6eef6;" />
+<table id="tbl-inventory">
+<thead><tr><th>Item</th><th>Stock Qty</th><th>Supplier</th><th>Last Updated</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- SUPPLIER -->
+<div class="view" id="view-supplier" style="display:none">
+<div class="card">
+<h3>Suppliers</h3>
+<table id="tbl-supplier">
+<thead><tr><th>Supplier Name</th><th>Contact</th><th>Items Supplied</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- HOTEL DEPARTMENT -->
+<div class="view" id="view-hotel-department" style="display:none">
+<div class="card">
+<h3>Hotel Departments</h3>
+<table id="tbl-departments">
+<thead><tr><th>Department</th><th>Head</th><th>Contact</th><th>Action</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- ACTIVITY LOG -->
+<div class="view" id="view-activity" style="display:none">
+<div class="card">
+<h3>Activity Log — Your actions</h3>
+<table id="tbl-activity">
+<thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="view" id="view-notifications" style="display:none">
+<div class="card">
+<h3>Notifications</h3>
+<table id="tbl-notif">
+<thead><tr><th>Date</th><th>Notification</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div class="view" id="view-reports" style="display:none">
+<div class="card">
+<h3>Reports (Demo Buttons)</h3>
+<button class="btn ghost" style="margin:5px;">Inventory Report</button>
+<button class="btn ghost" style="margin:5px;">Supplier List</button>
+<button class="btn ghost" style="margin:5px;">PO Report</button>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div class="view" id="view-profile" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Profile</h3>
+            <div style="display:flex;gap:20px;align-items:center">
+              <div style="width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));display:grid;place-items:center;color:#e8fbfb">AM</div>
+              <div>
+                <div style="font-weight:700">Alex Morgan</div>
+                <div class="muted-sm">alex.m@hotel-demo.com</div>
+                <div style="margin-top:8px"><button class="btn ghost" id="editProfile">Edit Info</button> <button class="btn ghost" id="chgPwd">Change Password</button></div>
+              </div>
+            </div>
+            <div class="muted-sm" style="margin-top:12px">Demo profile — connect to real endpoints to save updates.</div>
+          </div>
+        </div>
+
+</div>
+</section>
+</div>
+</div>
+
+<script>
+// Navigation
+const views = document.querySelectorAll('.view');
+const navItems = document.querySelectorAll('.nav .item');
+navItems.forEach(item=>{
+  item.addEventListener('click',()=>{
+    navItems.forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const viewId = 'view-' + item.dataset.view;
+    views.forEach(v=>v.style.display='none');
+    document.getElementById(viewId).style.display='block';
+  });
+});
+
+// Demo Data
+const demoApprovedPR = [
+  {pr:'PR-101', requested:'Housekeeping', items:'Towels, Soap', date:'2025-11-22'},
+  {pr:'PR-102', requested:'Front Desk', items:'Pillow, Blanket', date:'2025-11-23'}
+];
+const demoCreatedPO = [
+  {po:'PO-201', supplier:'ABC Supplies', items:'Towels', total:'₱5,200'},
+  {po:'PO-202', supplier:'XYZ Enterprises', items:'Bedsheets', total:'₱8,000'}
+];
+const demoGRN = [
+  {grn:'GRN-301', po:'PO-201', supplier:'ABC Supplies', date:'2025-11-24'},
+  {grn:'GRN-302', po:'PO-202', supplier:'XYZ Enterprises', date:'2025-11-25'}
+];
+const demoInventory = [
+  {item:'Towel', stock:15, supplier:'ABC Supplies', updated:'2025-11-24'},
+  {item:'Bedsheet', stock:50, supplier:'XYZ Enterprises', updated:'2025-11-25'},
+  {item:'Pillow', stock:8, supplier:'Front Desk Supplies', updated:'2025-11-23'}
+];
+const demoSuppliers = [
+  {name:'ABC Supplies', contact:'09171234567', items:'Towels, Soap'},
+  {name:'XYZ Enterprises', contact:'09281234567', items:'Bedsheets, Pillow'}
+];
+const demoDepartments = [
+  {dept:'Housekeeping', head:'Anna Cruz', contact:'09171230000'},
+  {dept:'Front Desk', head:'Jordan Lee', contact:'09281230000'}
+];
+const demoActivity = [
+  {date:'2025-11-25', action:'Created PO', details:'PO-201 created'},
+  {date:'2025-11-25', action:'Updated Inventory', details:'Towel stock updated to 15'}
+];
+const demoNotifications = [
+  {date:'2025-11-25', text:'Low stock: Towel (15 pcs)'}
+];
+
+// Populate tables
+function fillTable(id, data, keys, btns=[]){
+  const tbody = document.querySelector(id + ' tbody');
+  tbody.innerHTML='';
+  data.forEach(d=>{
+    let row='<tr>';
+    keys.forEach(k=>row+=`<td>${d[k]}</td>`);
+    if(btns.length){
+      row+='<td>';
+      btns.forEach(b=>row+=`<button class="btn ${b.class}">${b.text}</button>`);
+      row+='</td>';
+    }
+    row+='</tr>';
+    tbody.innerHTML+=row;
+  });
+}
+
+fillTable('#tbl-approved-pr', demoApprovedPR, ['pr','requested','items','date'], [{text:'Export PDF', class:'btn-pdf'}]);
+fillTable('#tbl-created-po', demoCreatedPO, ['po','supplier','items','total'], [{text:'Edit', class:'btn-approve'},{text:'Export PDF', class:'btn-pdf'}]);
+fillTable('#tbl-grn', demoGRN, ['grn','po','supplier','date'], [{text:'Export PDF', class:'btn-pdf'}]);
+fillTable('#tbl-inventory', demoInventory, ['item','stock','supplier','updated'], [{text:'Update', class:'btn-approve'}]);
+fillTable('#tbl-supplier', demoSuppliers, ['name','contact','items'], [{text:'Export PDF', class:'btn-pdf'}]);
+fillTable('#tbl-departments', demoDepartments, ['dept','head','contact'], [{text:'View', class:'btn-ghost'}]);
+fillTable('#tbl-activity', demoActivity, ['date','action','details']);
+fillTable('#tbl-notif', demoNotifications, ['date','text']);
+</script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Head Department Dashboard — Demo</title>
+
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #071920;
+    --sidebar: #071a1f;
+    --card: #0b2226;
+    --muted: #a5c1c3;
+    --accent: #0ea5a9; /* teal */
+    --accent-2: #f59e0b; /* amber */
+    --good: #16a34a;
+    --danger: #ef4444;
+    --glass: rgba(255,255,255,0.02);
+    --radius:12px;
+    --maxw:1200px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#022025,#04121a 80%);
+    color:#e6f7f7;
+    font-family:Poppins,system-ui,Segoe UI,Roboto,Helvetica,Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  .app{display:flex;min-height:100vh;align-items:stretch;justify-content:center;padding:28px}
+  .frame{width:100%;max-width:var(--maxw);display:flex;gap:20px}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:260px;background:linear-gradient(180deg,var(--sidebar),#04282a);
+    padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,0.03);
+    box-shadow:0 12px 40px rgba(0,10,12,0.6);
+  }
+  .brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#056266);display:grid;place-items:center;font-weight:800}
+  .brand h1{font-size:16px;margin:0}
+  .muted{color:var(--muted);font-size:13px}
+  .nav{margin-top:18px;display:flex;flex-direction:column;gap:6px}
+  .nav .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;color:var(--muted);cursor:pointer;transition:all .18s}
+  .nav .item:hover{background:var(--glass);color:#fff;transform:translateX(4px)}
+  .nav .item.active{background:linear-gradient(90deg, rgba(14,165,169,0.10), rgba(245,158,11,0.02));color:#fff}
+  .nav i{width:34px;text-align:center;font-size:16px;color:var(--accent)}
+  .sidebar-footer{margin-top:16px;border-top:1px dashed rgba(255,255,255,0.03);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),#087b7d);color:#fff}
+
+  /* WORKSPACE */
+  .workspace{flex:1;display:flex;flex-direction:column;gap:18px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+  .search{display:flex;gap:12px;align-items:center}
+  .search input{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px 12px;border-radius:10px;color:#e6f7f7;min-width:300px}
+  .content{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.00));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:60vh;overflow:auto}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+  .kpi{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.04));padding:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+  .kpi .meta{color:var(--muted);font-size:13px}
+  .kpi .value{font-weight:700;font-size:20px;color:var(--accent)}
+
+  /* TABLE & CARDS */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.03));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:12px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+  thead th{color:var(--muted);font-size:12px}
+  tr:hover td{background:rgba(255,255,255,0.01)}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .pill.pending{background:#3a3b3d;color:#ffd78f}
+  .pill.created{background:#274a4b;color:#bff3ef}
+  .actions button{margin-right:8px;padding:8px 10px;border-radius:8px;border:0;cursor:pointer;color:#fff}
+
+  .btn-delete{background:var(--danger)}
+  .btn-edit{background:var(--accent-2)}
+  .btn-export{background:var(--accent)}
+  .btn-create{background:linear-gradient(90deg,#06b6d4,#7dd3fc);color:#04121a}
+
+  .muted-sm{color:var(--muted);font-size:13px}
+  .columns{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .sidebar{display:none}
+    .workspace{margin-left:0}
+  }
+
+  .small-btn{padding:6px 8px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="frame">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-hotel" style="font-size:20px"></i></div>
+        <div>
+          <h1>Head Department</h1>
+          <div class="muted">Low Management — Demo</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <div class="item active" data-view="dashboard"><i class="fa-solid fa-gauge"></i> <div class="muted-sm">Dashboard</div></div>
+
+        <div class="item" data-view="pending"><i class="fa-solid fa-file-invoice"></i> <div class="muted-sm">Purchase Requisition</div></div>
+
+        <div class="item" data-view="hotel"><i class="fa-solid fa-hotel"></i> <div class="muted-sm">Hotel</div></div>
+
+        <div class="item" data-view="notifications"><i class="fa-solid fa-bell"></i> <div class="muted-sm">Notification</div></div>
+
+        <div class="item" data-view="reports"><i class="fa-solid fa-chart-column"></i> <div class="muted-sm">Reports</div></div>
+
+        <div class="item" data-view="profile"><i class="fa-solid fa-user"></i> <div class="muted-sm">Profile</div></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="muted-sm">Quick Actions</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" id="newPrBtn">+ Create PR</button>
+          <button class="btn ghost" id="exportBtn">Export</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- WORKSPACE -->
+    <section class="workspace" id="workspace">
+      <div class="topbar">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass" style="color:var(--muted);"></i>
+          <input id="search" placeholder="Search PR, dept, control no..." />
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn ghost" id="notifBtn"><i class="fa-solid fa-bell"></i></button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            <div style="font-weight:700">Alex Morgan</div>
+            <div class="muted-sm">Head — Department</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- VIEWS -->
+
+        <!-- DASHBOARD -->
+        <div class="view" id="view-dashboard">
+          <div class="kpis">
+            <div class="kpi card"><div><div class="meta">My PRs</div><div class="value" id="kpi-myprs">3</div></div><div class="muted-sm">Total <div style="font-weight:700" id="kpi-myprs-amt">₱1,310,300</div></div></div>
+            <div class="kpi card"><div><div class="meta">Inventory Alerts</div><div class="value" id="kpi-lowstock">2</div></div><div class="muted-sm">Need reorder</div></div>
+            <div class="kpi card"><div><div class="meta">Notifications</div><div class="value" id="kpi-notifs">1</div></div><div class="muted-sm">New</div></div>
+            <div class="kpi card"><div><div class="meta">Activity (30d)</div><div class="value" id="kpi-activity">5</div></div><div class="muted-sm">Your actions</div></div>
+          </div>
+
+          <div class="columns">
+            <div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="margin:0">My Purchase Requisitions</h3>
+                  <div class="muted-sm">Create • View • Update • Delete • Export</div>
+                </div>
+
+                <table id="tbl-dashboard-pending">
+                  <thead><tr><th>Control No.</th><th>Dept</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <div class="muted-sm" style="margin-top:8px">Demo sample rows — replace with API when ready.</div>
+              </div>
+
+              <div class="card" style="margin-top:14px">
+                <h3 style="margin:0 0 8px 0">Inventory Alerts</h3>
+                <table id="tbl-inventory-alerts">
+                  <thead><tr><th>Item</th><th>Stock</th><th>Min</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card" style="margin-bottom:12px">
+                <h4 style="margin:0 0 8px 0">Notifications</h4>
+                <div class="muted-sm" id="notifList">1 new: Supplier ABC sent quotation</div>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Quick Reports</h4>
+                <button class="btn ghost" style="width:100%;margin-bottom:8px" id="quickMonthly">Monthly (Demo)</button>
+                <button class="btn ghost" style="width:100%" id="quickExport">Export CSV (Demo)</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PURCHASE REQUISITION (create/view/update/delete/export) -->
+        <div class="view" id="view-pending" style="display:none">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Purchase Requisition — My PRs</h3>
+              <div class="muted-sm">Create • View • Update • Delete • Export PDF</div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btnCreatePr" class="btn btn-create">+ Create PR</button>
+            </div>
+
+            <table id="tbl-pending" style="margin-top:12px">
+              <thead><tr><th>Control No.</th><th>Department</th><th>Requested by</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="muted-sm" style="margin-top:10px">Demo data — integrate with /api/pr endpoints for real data.</div>
+          </div>
+        </div>
+
+        <!-- HOTEL: grouped view with subpages (department, pr all, po all, grn, inventory, supplier, activity-log-own) -->
+        <div class="view" id="view-hotel" style="display:none">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Hotel — Overview</h3>
+              <div class="muted-sm">Department, PR (All), PO (All), GRN, Inventory, Supplier, Activity Log (own)</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px">
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Departments</h4>
+                <table id="tbl-departments">
+                  <thead><tr><th>Department</th><th>Head</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">PR (All Departments) — View only</h4>
+                <table id="tbl-pr-all">
+                  <thead><tr><th>Control No.</th><th>Dept</th><th>Amount</th><th>Date</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">PO (All Departments) — View only</h4>
+                <table id="tbl-po-all">
+                  <thead><tr><th>PO No.</th><th>Dept</th><th>Amount</th><th>Date</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">GRN — View only</h4>
+                <table id="tbl-grn">
+                  <thead><tr><th>GRN No.</th><th>Supplier</th><th>Amount</th><th>Date</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px">
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Inventory — View</h4>
+                <table id="tbl-inventory">
+                  <thead><tr><th>Item</th><th>Stock</th><th>Unit</th><th>Reorder</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Suppliers — View</h4>
+                <table id="tbl-suppliers">
+                  <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <h4 style="margin:0 0 8px 0">Activity Log (Your actions)</h4>
+              <table id="tbl-activity">
+                <thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS view -->
+        <div class="view" id="view-notifications" style="display:none">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Notifications</h3>
+              <div class="muted-sm">View • Delete</div>
+            </div>
+
+            <table id="tbl-notifs" style="margin-top:12px">
+              <thead><tr><th>Notification</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS -->
+        <div class="view" id="view-reports" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Reports</h3>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn ghost" id="repMonthly">Monthly Report (Demo)</button>
+              <button class="btn ghost" id="repCustom">Custom Report (Demo)</button>
+            </div>
+            <div class="muted-sm" style="margin-top:10px">Integrate charts or export functions here.</div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="view" id="view-profile" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Profile</h3>
+            <div style="display:flex;gap:20px;align-items:center">
+              <div style="width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));display:grid;place-items:center;color:#e8fbfb">AM</div>
+              <div>
+                <div style="font-weight:700">Alex Morgan</div>
+                <div class="muted-sm">alex.m@hotel-demo.com</div>
+                <div style="margin-top:8px"><button class="btn ghost" id="editProfile">Edit Info</button> <button class="btn ghost" id="chgPwd">Change Password</button> <button class="btn ghost" id="logoutBtn">Log out</button></div>
+              </div>
+            </div>
+            <div class="muted-sm" style="margin-top:12px">Demo profile — connect to real endpoints to save updates.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ---------------------------
+   Demo data (in-memory)
+   --------------------------- */
+let sampleMyPRs = [
+  { id:'PR-2025-001', dept:'Housekeeping', user:'Alex Morgan', amount:1254300, date:'2025-11-20', status:'created', notes:'Bulk linen order' },
+  { id:'PR-2025-002', dept:'Housekeeping', user:'Alex Morgan', amount:45000, date:'2025-11-22', status:'created', notes:'Equipment repair parts' },
+  { id:'PR-2025-003', dept:'Housekeeping', user:'Alex Morgan', amount:20000, date:'2025-11-23', status:'created', notes:'Cleaning supplies' }
+];
+
+const samplePRAll = [
+  { id:'PR-2025-001', dept:'Housekeeping', amount:1254300, date:'2025-11-20' },
+  { id:'PR-2025-004', dept:'Maintenance', amount:75000, date:'2025-11-18' },
+  { id:'PR-2025-007', dept:'F&B', amount:120000, date:'2025-11-16' }
+];
+
+const samplePOAll = [
+  { id:'PO-2025-101', dept:'Procurement', amount:220000, date:'2025-11-18' },
+  { id:'PO-2025-102', dept:'F&B', amount:78000, date:'2025-11-19' }
+];
+
+const sampleGRN = [
+  { id:'GRN-5001', supplier:'ABC Supply', amount:1254300, date:'2025-11-24' }
+];
+
+const sampleInventory = [
+  { item:'Bath Towels', stock:15, unit:'pcs', reorder:20 },
+  { item:'Cleaning Liquid', stock:8, unit:'bottles', reorder:12 },
+  { item:'Light Bulbs', stock:45, unit:'pcs', reorder:30 }
+];
+
+const sampleSuppliers = [
+  { name:'ABC Supply Co.', contact:'R. Reyes', phone:'+63 917 000 111' },
+  { name:'Maintenance Parts Ltd', contact:'L. Gomez', phone:'+63 917 000 222' }
+];
+
+let sampleActivity = [
+  { date:'2025-11-24 09:12', action:'Created PR', details:'PR-2025-003 created by Alex Morgan' },
+  { date:'2025-11-23 14:05', action:'Edited PR', details:'PR-2025-002 updated by Alex Morgan' }
+];
+
+let sampleNotifs = [
+  { id:1, text:'Supplier ABC sent a quotation for linen.' }
+];
+
+/* ---------------------------
+   SPA view routing
+   --------------------------- */
+const views = document.querySelectorAll('.view');
+function showView(name){
+  views.forEach(v => v.style.display = (v.id === `view-${name}` ? '' : 'none'));
+  document.querySelectorAll('#nav .item').forEach(i => i.classList.toggle('active', i.dataset.view === name));
+}
+document.querySelectorAll('#nav .item').forEach(it => {
+  it.addEventListener('click', ()=> showView(it.dataset.view));
+});
+showView('dashboard'); // default
+
+/* ---------------------------
+   Helpers
+   --------------------------- */
+function formatPHP(n){ return '₱ ' + Number(n).toLocaleString('en-PH'); }
+function sumMyPRAmount(){ return sampleMyPRs.reduce((s,x)=>s+(x.amount||0),0); }
+
+/* ---------------------------
+   Renders
+   --------------------------- */
+function renderDashboard(){
+  const tb = document.querySelector('#tbl-dashboard-pending tbody');
+  tb.innerHTML = '';
+  sampleMyPRs.forEach(it=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${it.id}</td><td>${it.dept}</td><td>${formatPHP(it.amount)}</td><td>${it.date}</td><td><span class="pill created">${it.status}</span></td>
+      <td><button class="small-btn btn ghost btn-view" data-id="${it.id}">View</button></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('kpi-myprs').textContent = sampleMyPRs.length;
+  document.getElementById('kpi-myprs-amt').textContent = formatPHP(sumMyPRAmount());
+  document.getElementById('kpi-lowstock').textContent = sampleInventory.filter(i=>i.stock < i.reorder).length;
+  document.getElementById('kpi-notifs').textContent = sampleNotifs.length;
+  document.getElementById('kpi-activity').textContent = sampleActivity.length;
+  document.getElementById('notifList').textContent = sampleNotifs.length ? `${sampleNotifs.length} new: ${sampleNotifs[0].text}` : 'No new notifications';
+}
+
+function renderMyPRTable(){
+  const tb = document.querySelector('#tbl-pending tbody');
+  tb.innerHTML = '';
+  sampleMyPRs.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${item.id}</td>
+      <td>${item.dept}</td>
+      <td>${item.user}</td>
+      <td>${formatPHP(item.amount)}</td>
+      <td>${item.date}</td>
+      <td class="actions">
+        <button class="small-btn btn ghost btn-view" data-id="${item.id}">View</button>
+        <button class="small-btn btn btn-edit btn-update" data-id="${item.id}">Update</button>
+        <button class="small-btn btn btn-delete btn-delete-pr" data-id="${item.id}">Delete</button>
+        <button class="small-btn btn btn-export btn-export-pr" data-id="${item.id}">Export PDF</button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function renderHotelLists(){
+  const tb = document.querySelector('#tbl-departments tbody'); tb.innerHTML = '';
+  const departments = [{name:'Housekeeping', head:'Ana Cruz'},{name:'Maintenance', head:'Juan Dela Cruz'},{name:'F&B', head:'John Diaz'}];
+  departments.forEach(d=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${d.name}</td><td>${d.head}</td><td><button class="small-btn btn ghost">View</button></td>`; tb.appendChild(tr); });
+
+  const tpr = document.querySelector('#tbl-pr-all tbody'); tpr.innerHTML = '';
+  samplePRAll.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${p.id}</td><td>${p.dept}</td><td>${formatPHP(p.amount)}</td><td>${p.date}</td>`; tpr.appendChild(tr); });
+
+  const tpo = document.querySelector('#tbl-po-all tbody'); tpo.innerHTML = '';
+  samplePOAll.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${p.id}</td><td>${p.dept}</td><td>${formatPHP(p.amount)}</td><td>${p.date}</td>`; tpo.appendChild(tr); });
+
+  const tgrn = document.querySelector('#tbl-grn tbody'); tgrn.innerHTML = '';
+  sampleGRN.forEach(g=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${g.id}</td><td>${g.supplier}</td><td>${formatPHP(g.amount)}</td><td>${g.date}</td>`; tgrn.appendChild(tr); });
+
+  const tinv = document.querySelector('#tbl-inventory tbody'); tinv.innerHTML = '';
+  sampleInventory.forEach(i=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${i.item}</td><td>${i.stock}</td><td>${i.unit}</td><td>${i.reorder}</td>`; tinv.appendChild(tr); });
+
+  const tsup = document.querySelector('#tbl-suppliers tbody'); tsup.innerHTML = '';
+  sampleSuppliers.forEach(s=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${s.name}</td><td>${s.contact}</td><td>${s.phone}</td>`; tsup.appendChild(tr); });
+
+  renderActivity();
+}
+
+function renderActivity(){
+  const tb = document.querySelector('#tbl-activity tbody'); tb.innerHTML = '';
+  sampleActivity.forEach(a=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${a.date}</td><td>${a.action}</td><td>${a.details}</td>`; tb.appendChild(tr); });
+}
+
+function renderInventoryAlerts(){
+  const tb = document.querySelector('#tbl-inventory-alerts tbody'); tb.innerHTML = '';
+  sampleInventory.filter(x=>x.stock < x.reorder).forEach(a=>{
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${a.item}</td><td>${a.stock}</td><td>${a.reorder}</td><td><button class="small-btn btn primary create-pr-from-item" data-item="${a.item}">Create PR</button></td>`;
+    tb.appendChild(row);
+  });
+}
+
+function renderNotifs(){
+  const tb = document.querySelector('#tbl-notifs tbody'); tb.innerHTML = '';
+  sampleNotifs.forEach(n=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${n.text}</td><td><button class="small-btn btn btn-delete delete-notif" data-id="${n.id}">Delete</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------------------------
+   Initial render
+   --------------------------- */
+renderDashboard(); renderMyPRTable(); renderHotelLists(); renderInventoryAlerts(); renderNotifs();
+
+/* ---------------------------
+   Event handling (delegation) for actions
+   --------------------------- */
+document.body.addEventListener('click', (e)=>{
+  // Navigation (map)
+  if(e.target.closest('#nav .item')){
+    const it = e.target.closest('#nav .item');
+    const map = {
+      'dashboard':'dashboard',
+      'pending':'pending',
+      'hotel':'hotel',
+      'notifications':'notifications',
+      'reports':'reports',
+      'profile':'profile'
+    };
+    showView(map[it.dataset.view] || 'dashboard');
+    // re-render related lists when viewing
+    if(it.dataset.view==='dashboard') { renderDashboard(); renderInventoryAlerts(); }
+    if(it.dataset.view==='pending') { renderMyPRTable(); }
+    if(it.dataset.view==='hotel') { renderHotelLists(); }
+    if(it.dataset.view==='notifications') { renderNotifs(); }
+  }
+
+  // Create PR (quick button)
+  if(e.target.matches('#newPrBtn') || e.target.matches('#btnCreatePr')){
+    openCreatePrModal();
+  }
+
+  // Create PR from inventory alert
+  if(e.target.matches('.create-pr-from-item')){
+    const item = e.target.dataset.item;
+    openCreatePrModal({dept:'Housekeeping', notes:`Reorder: ${item}`, amount:0});
+  }
+
+  // View PR details (from dashboard or list)
+  if(e.target.matches('.btn-view')){
+    const id = e.target.dataset.id;
+    const item = sampleMyPRs.find(p=>p.id===id);
+    if(item) openViewPrModal(item);
+  }
+
+  // Update PR (open update modal prefilled)
+  if(e.target.matches('.btn-update')){
+    const id = e.target.dataset.id;
+    const item = sampleMyPRs.find(p=>p.id===id);
+    if(item) openCreatePrModal(item, true);
+  }
+
+  // Delete PR
+  if(e.target.matches('.btn-delete-pr')){
+    const id = e.target.dataset.id;
+    if(confirm(`Delete ${id}? This cannot be undone (demo).`)){
+      const idx = sampleMyPRs.findIndex(p=>p.id===id);
+      if(idx>-1){
+        const removed = sampleMyPRs.splice(idx,1)[0];
+        sampleActivity.unshift({date:new Date().toISOString().slice(0,16).replace('T',' '), action:'Deleted PR', details:`${removed.id} deleted by Alex Morgan`});
+        renderMyPRTable(); renderDashboard(); renderActivity();
+        alert(`${id} deleted (demo).`);
+      }
+    }
+  }
+
+  // Export PR PDF (demo)
+  if(e.target.matches('.btn-export-pr')){
+    const id = e.target.dataset.id;
+    alert(`Exporting ${id} as PDF (demo). Implement using jsPDF or backend PDF endpoint.`);
+  }
+
+  // Update action (submit update)
+  if(e.target.matches('.form-submit-update')){
+    const id = e.target.dataset.id;
+    const form = document.getElementById('prForm');
+    const formData = new FormData(form);
+    const updated = { id, dept: formData.get('dept'), user: 'Alex Morgan', amount: Number(formData.get('amount')), date: formData.get('date'), status:'created', notes: formData.get('notes') };
+    const idx = sampleMyPRs.findIndex(p=>p.id===id);
+    if(idx>-1){ sampleMyPRs[idx] = updated; sampleActivity.unshift({date:new Date().toISOString().slice(0,16).replace('T',' '), action:'Updated PR', details:`${id} updated by Alex Morgan`}); }
+    closeModal(); renderMyPRTable(); renderDashboard(); renderActivity();
+    alert(`${id} updated (demo).`);
+  }
+
+  // Create PR submit
+  if(e.target.matches('.form-submit-create')){
+    const form = document.getElementById('prForm');
+    const formData = new FormData(form);
+    const newId = 'PR-2025-' + String(Math.floor(Math.random()*900 + 100)).padStart(3,'0');
+    const newPr = { id:newId, dept: formData.get('dept'), user:'Alex Morgan', amount: Number(formData.get('amount')), date: formData.get('date') || new Date().toISOString().slice(0,10), status:'created', notes: formData.get('notes') };
+    sampleMyPRs.unshift(newPr);
+    sampleActivity.unshift({date:new Date().toISOString().slice(0,16).replace('T',' '), action:'Created PR', details:`${newId} created by Alex Morgan`});
+    closeModal(); renderMyPRTable(); renderDashboard(); renderActivity();
+    alert(`${newId} created (demo).`);
+  }
+
+  // Delete notification
+  if(e.target.matches('.delete-notif')){
+    const id = Number(e.target.dataset.id);
+    const idx = sampleNotifs.findIndex(n=>n.id===id);
+    if(idx>-1){ sampleNotifs.splice(idx,1); renderNotifs(); renderDashboard(); alert('Notification deleted (demo).'); }
+  }
+
+  // Quick report actions
+  if(e.target.matches('#quickMonthly')) alert('Generate Monthly Summary (demo).');
+  if(e.target.matches('#quickExport')) alert('Export CSV (demo).');
+  if(e.target.matches('#repMonthly')) alert('Monthly report (demo).');
+  if(e.target.matches('#repCustom')) alert('Custom report (demo).');
+
+  // Export button in sidebar (demo)
+  if(e.target.matches('#exportBtn')) alert('Export all PRs (demo).');
+
+  // Profile actions (demo)
+  if(e.target.matches('#editProfile')) alert('Open Edit Profile (demo).');
+  if(e.target.matches('#chgPwd')) alert('Open Change Password form (demo).');
+  if(e.target.matches('#logoutBtn')) alert('Logged out (demo).');
+
+});
+
+/* ---------------------------
+   Search filter (demo)
+   --------------------------- */
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  const tb = document.querySelector('#tbl-pending tbody');
+  const filtered = sampleMyPRs.filter(x => x.id.toLowerCase().includes(q) || x.dept.toLowerCase().includes(q) || (x.notes||'').toLowerCase().includes(q));
+  tb.innerHTML = '';
+  filtered.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item.id}</td><td>${item.dept}</td><td>${item.user}</td><td>${formatPHP(item.amount)}</td><td>${item.date}</td>
+      <td class="actions">
+        <button class="small-btn btn ghost btn-view" data-id="${item.id}">View</button>
+        <button class="small-btn btn btn-edit btn-update" data-id="${item.id}">Update</button>
+        <button class="small-btn btn btn-delete btn-delete-pr" data-id="${item.id}">Delete</button>
+        <button class="small-btn btn btn-export btn-export-pr" data-id="${item.id}">Export PDF</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+});
+
+/* ---------------------------
+   Modal helpers (create / view / update)
+   --------------------------- */
+function openCreatePrModal(prefill = null, isUpdate=false){
+  // prefill object (if editing will be the PR)
+  const modal = document.createElement('div');
+  modal.id = 'modal';
+  modal.style.position='fixed'; modal.style.inset=0; modal.style.display='grid'; modal.style.placeItems='center';
+  modal.style.background='rgba(2,6,10,0.6)'; modal.style.zIndex=2000;
+  const card = document.createElement('div');
+  card.style.width='680px'; card.style.maxWidth='94%'; card.style.background= 'linear-gradient(180deg,#081b1c,#031314)'; card.style.borderRadius='12px'; card.style.padding='18px'; card.style.border='1px solid rgba(255,255,255,0.03)';
+
+  const data = prefill || { dept:'Housekeeping', amount:0, date:new Date().toISOString().slice(0,10), notes:'' };
+  const idField = isUpdate ? prefill.id : '';
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">${isUpdate ? 'Update PR' : 'Create PR'}</h3>
+      <div><button id="closeModal">Close</button></div>
+    </div>
+    <form id="prForm" style="margin-top:12px;display:grid;gap:10px">
+      <input name="id" type="hidden" value="${idField}">
+      <div style="display:flex;gap:8px">
+        <input name="dept" placeholder="Department" value="${escapeHtml(data.dept)}" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e6f7f7"/>
+        <input name="date" type="date" value="${data.date}" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e6f7f7"/>
+      </div>
+      <input name="amount" type="number" placeholder="Amount" value="${data.amount}" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e6f7f7"/>
+      <textarea name="notes" placeholder="Notes" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#e6f7f7">${escapeHtml(data.notes)}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        ${isUpdate ? `<button type="button" class="form-submit-update" data-id="${idField}">Save changes</button>` : `<button type="button" class="form-submit-create">Create PR</button>`}
+      </div>
+    </form>
+  `;
+  modal.appendChild(card);
+  document.body.appendChild(modal);
+
+  document.getElementById('closeModal').onclick = ()=> modal.remove();
+}
+
+function openViewPrModal(item){
+  const modal = document.createElement('div');
+  modal.id='modal';
+  modal.style.position='fixed'; modal.style.inset=0; modal.style.display='grid'; modal.style.placeItems='center';
+  modal.style.background='rgba(2,6,10,0.6)'; modal.style.zIndex=2000;
+  const card = document.createElement('div');
+  card.style.width='680px'; card.style.maxWidth='94%'; card.style.background= 'linear-gradient(180deg,#081b1c,#031314)'; card.style.borderRadius='12px'; card.style.padding='18px'; card.style.border='1px solid rgba(255,255,255,0.03)';
+  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">${item.id} • ${item.dept}</h3>
+    <div><button id="closeModal">Close</button></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:18px">
+    <div style="flex:1">
+      <div class="muted-sm">Requested by</div><div style="font-weight:700">${item.user}</div>
+      <div style="margin-top:8px" class="muted-sm">Date: ${item.date}</div>
+      <div style="margin-top:8px" class="muted-sm">Notes:</div><div>${escapeHtml(item.notes)}</div>
+    </div>
+    <div style="width:220px;text-align:right">
+      <div class="muted-sm">Amount</div><div style="font-weight:800;font-size:20px">${formatPHP(item.amount)}</div>
+      <div style="margin-top:12px">
+        <button class="small-btn btn btn-edit" id="modalEdit">Update</button>
+        <button class="small-btn btn btn-delete" id="modalDelete">Delete</button>
+        <button class="small-btn btn btn-export" id="modalExport">Export PDF</button>
+      </div>
+    </div>
+  </div>`;
+  modal.appendChild(card); document.body.appendChild(modal);
+
+  document.getElementById('closeModal').onclick = ()=> modal.remove();
+  document.getElementById('modalEdit').onclick = ()=> { modal.remove(); openCreatePrModal(item, true); };
+  document.getElementById('modalDelete').onclick = ()=> {
+    if(confirm(`Delete ${item.id}?`)){ const idx = sampleMyPRs.findIndex(p=>p.id===item.id); if(idx>-1){ const r=sampleMyPRs.splice(idx,1)[0]; sampleActivity.unshift({date:new Date().toISOString().slice(0,16).replace('T',' '), action:'Deleted PR', details:`${r.id} deleted by Alex Morgan`}); renderMyPRTable(); renderDashboard(); renderActivity(); alert(`${item.id} deleted (demo).`); modal.remove(); } }
+  };
+  document.getElementById('modalExport').onclick = ()=> alert(`Export ${item.id} to PDF (demo).`);
+}
+
+function closeModal(){ const m=document.getElementById('modal'); if(m) m.remove(); }
+
+/* ---------------------------
+   Utility
+   --------------------------- */
+function escapeHtml(s){ if(!s) return ''; return (''+s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+/* ---------------------------
+   Re-render when switching views
+   --------------------------- */
+document.addEventListener('click', (e)=>{
+  const activeView = Array.from(views).find(v=>v.style.display !== 'none');
+  if(activeView){
+    if(activeView.id==='view-hotel') renderHotelLists();
+    if(activeView.id==='view-pending') { renderMyPRTable(); }
+    if(activeView.id==='view-notifications') renderNotifs();
+  }
+});
+
+/* ---------------------------
+   Final initial renders
+   --------------------------- */
+renderDashboard(); renderMyPRTable(); renderHotelLists(); renderInventoryAlerts(); renderNotifs();
+
+</script>
+</body>
+</html>

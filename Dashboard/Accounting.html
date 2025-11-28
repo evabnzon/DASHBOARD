@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Accounting Dashboard — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f172a;
+    --sidebar:#0b1220;
+    --card:#132033;
+    --muted:#a8b8cc;
+    --accent:#b33b3b; /* hotel maroon accent */
+    --blue:#0ea5e9;
+    --good:#16a34a;
+    --danger:#dc2626;
+    --glass: rgba(255,255,255,0.02);
+    --radius:12px;
+    --maxw:1200px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#071727,#04121a);color:#e6eef6;font-family:Poppins,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  .app{display:flex;min-height:100vh;align-items:stretch;justify-content:center;padding:28px}
+  .frame{width:100%;max-width:var(--maxw);display:flex;gap:20px}
+
+  /* SIDEBAR */
+  .sidebar{width:260px;background:linear-gradient(180deg,var(--sidebar),#071827);padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+  .brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#6b1f1f);display:grid;place-items:center;font-weight:800}
+  .brand h1{font-size:16px;margin:0}
+  .muted{color:var(--muted);font-size:13px}
+
+  .nav{margin-top:18px;display:flex;flex-direction:column;gap:6px}
+  .nav .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;color:var(--muted);cursor:pointer}
+  .nav .item:hover{background:var(--glass);color:#fff}
+  .nav .item.active{background:linear-gradient(90deg, rgba(179,59,59,0.12), rgba(179,59,59,0.04));color:#fff}
+  .nav i{width:34px;text-align:center;font-size:16px;color:var(--accent)}
+
+  .sidebar-footer{margin-top:16px;border-top:1px dashed rgba(255,255,255,0.03);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+  .btn.primary{background:var(--accent);color:#fff}
+
+  /* WORKSPACE */
+  .workspace{flex:1;display:flex;flex-direction:column;gap:18px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+  .search{display:flex;gap:12px;align-items:center}
+  .search input{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px 12px;border-radius:10px;color:#e6eef6;min-width:300px}
+
+  .content{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.00));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:60vh;overflow:auto}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+  .kpi{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.04));padding:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+  .kpi .meta{color:var(--muted);font-size:13px}
+  .kpi .value{font-weight:700;font-size:20px;color:var(--accent)}
+
+  /* TABLE */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.03));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:12px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+  thead th{color:var(--muted);font-size:12px}
+  tr:hover td{background:rgba(255,255,255,0.01)}
+
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .pill.pending{background:#3a3b3d;color:#ffd78f}
+  .pill.approved{background:#123b2a;color:#a8f0c7}
+  .actions button{margin-right:8px;padding:8px 10px;border-radius:8px;border:0;cursor:pointer;color:#fff}
+
+  .btn-approve{background:var(--good)}
+  .btn-reject{background:var(--danger)}
+  .btn-pdf{background:var(--blue)}
+  .btn-pay{background:#0ea5a5}
+
+  /* Small helpers */
+  .muted-sm{color:var(--muted);font-size:13px}
+  .columns{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+
+  /* Responsive */
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .sidebar{display:none}
+    .workspace{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="frame">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-hotel"></i></div>
+        <div>
+          <h1>GrandVista</h1>
+          <div class="muted">Accounting</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <div class="item active" data-view="dashboard"><i class="fa-solid fa-gauge"></i> <div class="muted-sm">Dashboard</div></div>
+
+        <div class="item" data-view="pending"><i class="fa-solid fa-wallet"></i> <div class="muted-sm">Payment - Pending RFP</div></div>
+
+        <div class="item" data-view="approved"><i class="fa-solid fa-check-circle"></i> <div class="muted-sm">History - Approved RFP</div></div>
+
+        <div class="item" data-view="transactions"><i class="fa-solid fa-list"></i> <div class="muted-sm">All Transactions</div></div>
+
+        <div class="item" data-view="departments"><i class="fa-solid fa-building"></i> <div class="muted-sm">Hotel - Departments</div></div>
+
+        <div class="item" data-view="activity"><i class="fa-solid fa-clock-rotate-left"></i> <div class="muted-sm">Activity Log</div></div>
+
+        <div class="item" data-view="reports"><i class="fa-solid fa-chart-column"></i> <div class="muted-sm">Reports</div></div>
+
+        <div class="item" data-view="notifications"><i class="fa-solid fa-bell"></i> <div class="muted-sm">Notifications</div></div>
+
+        <div class="item" data-view="profile"><i class="fa-solid fa-user"></i> <div class="muted-sm">Profile</div></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="muted-sm">Quick Actions</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" id="newRfpBtn">+ New RFP</button>
+          <button class="btn ghost" id="exportBtn">Export</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- WORKSPACE -->
+    <section class="workspace" id="workspace">
+      <div class="topbar">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass" style="color:var(--muted);"></i>
+          <input id="search" placeholder="Search RFP, dept, control no..." />
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn ghost" id="notifBtn"><i class="fa-solid fa-bell"></i></button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            <div style="font-weight:700">Alex Morgan</div>
+            <div class="muted-sm">Head — Accounting</div>
+          </div>
+          <button class="btn ghost" id="logoutBtn"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- VIEWS (single-file SPA) -->
+
+        <!-- DASHBOARD -->
+        <div class="view" id="view-dashboard">
+          <div class="kpis">
+            <div class="kpi card"><div><div class="meta">Pending Requests</div><div class="value" id="kpi-pending">3</div></div><div class="muted-sm">Total amount <div style="font-weight:700">₱1,284,170</div></div></div>
+            <div class="kpi card"><div><div class="meta">Today Payments</div><div class="value" id="kpi-today">₱345,000</div></div><div class="muted-sm">Marked paid today</div></div>
+            <div class="kpi card"><div><div class="meta">Approved (Month)</div><div class="value" id="kpi-approved">28</div></div><div class="muted-sm">Ready to pay</div></div>
+            <div class="kpi card"><div><div class="meta">Expenses (Month)</div><div class="value" id="kpi-expense">₱245,600</div></div><div class="muted-sm">Monthly</div></div>
+          </div>
+
+          <div class="columns">
+            <div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="margin:0">Pending Requests for Payment</h3>
+                  <div class="muted-sm">Actions: View • Approve/Reject • Export PDF</div>
+                </div>
+                <table id="tbl-dashboard-pending">
+                  <thead>
+                    <tr><th>Control No.</th><th>Dept</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div class="muted-sm" style="margin-top:8px">Showing sample demo rows. Replace with API calls to /api/pending</div>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card" style="margin-bottom:12px">
+                <h4 style="margin:0 0 8px 0">Notifications</h4>
+                <div class="muted-sm">No new notifications (demo)</div>
+              </div>
+
+              <div class="card">
+                <h4 style="margin:0 0 8px 0">Quick Reports</h4>
+                <button class="btn ghost" style="width:100%;margin-bottom:8px" id="quickMonthly">Monthly Summary (Demo)</button>
+                <button class="btn ghost" style="width:100%" id="quickExport">Export CSV (Demo)</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PENDING RFP VIEW -->
+        <div class="view" id="view-pending" style="display:none">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Pending Requests for Payment</h3>
+              <div class="muted-sm">View • Approve / Reject • Export PDF</div>
+            </div>
+
+            <table id="tbl-pending" style="margin-top:12px">
+              <thead><tr><th>Control No.</th><th>Department</th><th>Requested by</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="muted-sm" style="margin-top:10px">/* TODO: Replace sampleRows with API data: fetch('/api/pending') */</div>
+          </div>
+        </div>
+
+        <!-- APPROVED RFP VIEW -->
+        <div class="view" id="view-approved" style="display:none">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Approved Requests</h3>
+              <div class="muted-sm">Mark paid / Export / View details</div>
+            </div>
+
+            <table id="tbl-approved" style="margin-top:12px">
+              <thead><tr><th>Control No.</th><th>Department</th><th>Amount</th><th>Approved Date</th><th>Paid</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="muted-sm" style="margin-top:8px">/* TODO: Load approved RFPs from backend */</div>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS VIEW -->
+        <div class="view" id="view-transactions" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">All Payment Transactions</h3>
+            <table id="tbl-transactions">
+              <thead><tr><th>Txn ID</th><th>Control No.</th><th>Dept</th><th>Amount</th><th>Date</th><th>Method</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="muted-sm" style="margin-top:8px">/* Demo ledger — replace by /api/transactions */</div>
+          </div>
+        </div>
+
+        <!-- DEPARTMENTS VIEW -->
+        <div class="view" id="view-departments" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Hotel Departments</h3>
+            <table id="tbl-departments">
+              <thead><tr><th>Department</th><th>Head</th><th>Contact</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="muted-sm" style="margin-top:8px">/* TODO: load departments from backend */</div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY LOG VIEW -->
+        <div class="view" id="view-activity" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Activity Log — Your actions</h3>
+            <table id="tbl-activity">
+              <thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="muted-sm" style="margin-top:8px">/* Demo: user-specific activity */</div>
+          </div>
+        </div>
+
+        <!-- REPORTS VIEW -->
+        <div class="view" id="view-reports" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Reports & Analytics</h3>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn ghost" id="repMonthly">Monthly Report (Demo)</button>
+              <button class="btn ghost" id="repQuarter">Quarterly (Demo)</button>
+              <button class="btn ghost" id="repCustom">Custom (Demo)</button>
+            </div>
+            <div class="muted-sm" style="margin-top:10px">/* Integrate charts here (Chart.js) and attach data from API */</div>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS VIEW -->
+        <div class="view" id="view-notifications" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Notifications</h3>
+            <div class="muted-sm">No new notifications (demo)</div>
+          </div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div class="view" id="view-profile" style="display:none">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">Profile</h3>
+            <div style="display:flex;gap:20px;align-items:center">
+              <div style="width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,#fff2,#fff0);display:grid;place-items:center;color:#04121a">AM</div>
+              <div>
+                <div style="font-weight:700">Alex Morgan</div>
+                <div class="muted-sm">alex.m@grandvista.com</div>
+                <div style="margin-top:8px"><button class="btn ghost" id="editProfile">Edit Info</button> <button class="btn ghost" id="chgPwd">Change Password</button></div>
+              </div>
+            </div>
+            <div class="muted-sm" style="margin-top:12px">/* TODO: Connect to profile endpoints to update info & password */</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ---------------------------
+   Demo data (replace with API)
+   --------------------------- */
+const samplePending = [
+  { id:'RFP-2025-001', dept:'Front Desk', user:'May Santos', amount:1254300, date:'2025-11-20', status:'pending', notes:'Payment for vendor ABC supply' },
+  { id:'RFP-2025-002', dept:'F&B', user:'John Diaz', amount:45000, date:'2025-11-22', status:'pending', notes:'Event catering deposit' },
+  { id:'RFP-2025-003', dept:'Housekeeping', user:'Luz Perez', amount:20000, date:'2025-11-23', status:'pending', notes:'Cleaning supplies' }
+];
+
+const sampleApproved = [
+  { id:'RFP-2025-010', dept:'Maintenance', amount:75000, approvedDate:'2025-11-15', paid:false },
+  { id:'RFP-2025-011', dept:'Procurement', amount:220000, approvedDate:'2025-11-18', paid:true }
+];
+
+const sampleTransactions = [
+  { txn:'TXN-9001', rfp:'RFP-2025-009', dept:'F&B', amount:78000, date:'2025-11-19', method:'Bank Transfer' },
+  { txn:'TXN-9002', rfp:'RFP-2025-008', dept:'Front Desk', amount:12000, date:'2025-11-18', method:'Cash' }
+];
+
+const sampleDepartments = [
+  { name:'Front Desk', head:'Ana Cruz', contact:'front@hotel.com' },
+  { name:'Housekeeping', head:'Luz Perez', contact:'hk@hotel.com' },
+  { name:'F&B', head:'John Diaz', contact:'fb@hotel.com' }
+];
+
+const sampleActivity = [
+  { date:'2025-11-24 09:12', action:'Approved RFP', details:'RFP-2025-005 approved by Alex Morgan' },
+  { date:'2025-11-23 14:05', action:'Exported report', details:'Monthly summary exported' }
+];
+
+/* ---------------------------
+   View routing (SPA)
+   --------------------------- */
+const views = document.querySelectorAll('.view');
+function showView(name){
+  views.forEach(v => v.style.display = (v.id === `view-${name}` ? '' : 'none'));
+  document.querySelectorAll('#nav .item').forEach(i => i.classList.toggle('active', i.dataset.view === name));
+  // optional: update breadcrumbs/title
+}
+document.querySelectorAll('#nav .item').forEach(it => {
+  it.addEventListener('click', ()=> showView(it.dataset.view));
+});
+showView('dashboard'); // default
+
+/* ---------------------------
+   Render functions
+   --------------------------- */
+function formatPHP(n){ return '₱ ' + Number(n).toLocaleString('en-PH'); }
+
+function renderPendingTable(tbody){
+  tbody.innerHTML = '';
+  samplePending.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${item.id}</td>
+      <td>${item.dept}</td>
+      <td>${item.user}</td>
+      <td>${formatPHP(item.amount)}</td>
+      <td>${item.date}</td>
+      <td class="actions">
+        <button class="actions-view btn" data-id="${item.id}" style="margin-right:8px">View</button>
+        <button class="actions-approve btn btn-approve" data-id="${item.id}">Approve</button>
+        <button class="actions-reject btn btn-reject" data-id="${item.id}">Reject</button>
+        <button class="actions-pdf btn btn-pdf" data-id="${item.id}">PDF</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderDashboardList(){
+  const tb = document.querySelector('#tbl-dashboard-pending tbody');
+  tb.innerHTML = '';
+  samplePending.forEach(it=>{
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${it.id}</td><td>${it.dept}</td><td>${formatPHP(it.amount)}</td><td>${it.date}</td><td><span class="pill pending">Pending</span></td>
+      <td><button class="actions-view btn" data-id="${it.id}" style="margin-right:8px">View</button></td>`;
+    tb.appendChild(row);
+  });
+}
+
+function renderApproved(){
+  const tb = document.querySelector('#tbl-approved tbody'); tb.innerHTML = '';
+  sampleApproved.forEach(a=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${a.id}</td><td>${a.dept}</td><td>${formatPHP(a.amount)}</td><td>${a.approvedDate}</td><td>${a.paid ? 'Yes' : 'No'}</td>
+      <td>
+        ${a.paid ? '' : `<button class="btn btn-pay" data-id="${a.id}">Pay</button>`}
+        <button class="btn btn-pdf" data-id="${a.id}">PDF</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function renderTransactions(){
+  const tb = document.querySelector('#tbl-transactions tbody'); tb.innerHTML = '';
+  sampleTransactions.forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${t.txn}</td><td>${t.rfp}</td><td>${t.dept}</td><td>${formatPHP(t.amount)}</td><td>${t.date}</td><td>${t.method}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function renderDepartments(){
+  const tb = document.querySelector('#tbl-departments tbody'); tb.innerHTML = '';
+  sampleDepartments.forEach(d=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.name}</td><td>${d.head}</td><td>${d.contact}</td><td><button class="btn ghost" data-dept="${d.name}">View</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function renderActivity(){
+  const tb = document.querySelector('#tbl-activity tbody'); tb.innerHTML = '';
+  sampleActivity.forEach(a=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${a.date}</td><td>${a.action}</td><td>${a.details}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------------------------
+   Initial render
+   --------------------------- */
+renderPendingTable(document.querySelector('#tbl-pending tbody'));
+renderDashboardList();
+renderApproved();
+renderTransactions();
+renderDepartments();
+renderActivity();
+
+/* ---------------------------
+   Event delegation for actions
+   --------------------------- */
+document.body.addEventListener('click', (e)=>{
+  // VIEW detail for pending
+  if(e.target.matches('.actions-view')){
+    const id = e.target.dataset.id;
+    const item = samplePending.find(s=>s.id===id);
+    if(item){
+      openViewModal(item); // modal demo
+    }
+  }
+
+  // APPROVE pending
+  if(e.target.matches('.actions-approve')){
+    const id = e.target.dataset.id;
+    if(confirm(`Approve ${id}?`)){
+      // TODO: POST to backend to change status; on success move to approved list
+      const idx = samplePending.findIndex(x=>x.id===id);
+      if(idx>-1){
+        const moved = samplePending.splice(idx,1)[0];
+        sampleApproved.push({id:moved.id, dept:moved.dept, amount:moved.amount, approvedDate:new Date().toISOString().slice(0,10), paid:false});
+        renderPendingTable(document.querySelector('#tbl-pending tbody'));
+        renderApproved();
+        renderDashboardList();
+        alert(`${id} approved (demo).`);
+      }
+    }
+  }
+
+  // REJECT pending
+  if(e.target.matches('.actions-reject')){
+    const id = e.target.dataset.id;
+    const reason = prompt(`Reject ${id} — enter reason:`);
+    if(reason){
+      // TODO: POST rejection reason to backend
+      const idx = samplePending.findIndex(x=>x.id===id);
+      if(idx>-1){
+        samplePending.splice(idx,1);
+        renderPendingTable(document.querySelector('#tbl-pending tbody'));
+        renderDashboardList();
+        alert(`${id} rejected (demo). Reason: ${reason}`);
+      }
+    }
+  }
+
+  // EXPORT PDF (placeholder)
+  if(e.target.matches('.actions-pdf') || e.target.matches('.btn-pdf')){
+    const id = e.target.dataset.id || '';
+    // TODO: integrate jsPDF or call backend PDF endpoint
+    alert(`Export PDF for ${id || 'selected'} (demo).`);
+  }
+
+  // PAY for approved
+  if(e.target.matches('.btn-pay')){
+    const id = e.target.dataset.id;
+    if(confirm(`Mark ${id} as paid?`)){
+      // TODO: call backend to mark paid and create transaction record
+      const ap = sampleApproved.find(a=>a.id===id);
+      if(ap){ ap.paid = true; sampleTransactions.push({ txn:'TXN-'+(9000+sampleTransactions.length+1), rfp:ap.id, dept:ap.dept, amount:ap.amount, date:new Date().toISOString().slice(0,10), method:'Manual (demo)' }); }
+      renderApproved(); renderTransactions();
+      alert(`${id} marked paid (demo).`);
+    }
+  }
+
+  // Quick department view
+  if(e.target.matches('#newRfpBtn')){
+    // TODO: open modal/form to create RFP and submit to backend
+    alert('Open new RFP form (demo).');
+  }
+
+  if(e.target.matches('#exportBtn')){
+    // TODO: export all payments as CSV/PDF via backend
+    alert('Export all payments (demo).');
+  }
+
+  if(e.target.matches('#quickMonthly')){
+    alert('Generate monthly summary (demo).');
+  }
+
+  if(e.target.matches('#quickExport')){
+    alert('Export CSV (demo).');
+  }
+});
+
+/* ---------------------------
+   Search
+   --------------------------- */
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  // Demo filter only pending / dashboard tables
+  const filtered = samplePending.filter(x => x.id.toLowerCase().includes(q) || x.dept.toLowerCase().includes(q) || x.user.toLowerCase().includes(q));
+  const tb = document.querySelector('#tbl-pending tbody');
+  tb.innerHTML = '';
+  filtered.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item.id}</td><td>${item.dept}</td><td>${item.user}</td><td>${formatPHP(item.amount)}</td><td>${item.date}</td>
+      <td class="actions">
+        <button class="actions-view btn" data-id="${item.id}" style="margin-right:8px">View</button>
+        <button class="actions-approve btn btn-approve" data-id="${item.id}">Approve</button>
+        <button class="actions-reject btn btn-reject" data-id="${item.id}">Reject</button>
+        <button class="actions-pdf btn btn-pdf" data-id="${item.id}">PDF</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+});
+
+/* ---------------------------
+   Simple modal for View (demo)
+   --------------------------- */
+function openViewModal(item){
+  const modal = document.createElement('div');
+  modal.style.position='fixed'; modal.style.inset=0; modal.style.display='grid'; modal.style.placeItems='center'; modal.style.background='rgba(2,6,23,0.6)'; modal.style.zIndex=2000;
+  const card = document.createElement('div'); card.style.width='720px'; card.style.maxWidth='94%'; card.style.background='#071625'; card.style.borderRadius='12px'; card.style.padding='18px'; card.style.border='1px solid rgba(255,255,255,0.03)';
+  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0">${item.id} • ${item.dept}</h3>
+    <div><button style="padding:8px 10px" id="closeModal">Close</button></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:18px">
+    <div style="flex:1">
+      <div class="muted-sm">Requested by</div><div style="font-weight:700">${item.user}</div>
+      <div style="margin-top:8px" class="muted-sm">Date: ${item.date}</div>
+      <div style="margin-top:8px" class="muted-sm">Notes:</div><div>${item.notes}</div>
+    </div>
+    <div style="width:200px;text-align:right">
+      <div class="muted-sm">Amount</div><div style="font-weight:800;font-size:20px">${formatPHP(item.amount)}</div>
+      <div style="margin-top:12px"><button class="btn btn-approve" id="modalApprove">Approve</button> <button class="btn btn-reject" id="modalReject">Reject</button></div>
+    </div>
+  </div>`;
+  modal.appendChild(card); document.body.appendChild(modal);
+
+  document.getElementById('closeModal').onclick = ()=> modal.remove();
+  document.getElementById('modalApprove').onclick = ()=>{
+    if(confirm(`Approve ${item.id}? (demo)`)){
+      const idx = samplePending.findIndex(x=>x.id===item.id);
+      if(idx>-1){
+        const moved = samplePending.splice(idx,1)[0];
+        sampleApproved.push({id:moved.id, dept:moved.dept, amount:moved.amount, approvedDate:new Date().toISOString().slice(0,10), paid:false});
+        renderPendingTable(document.querySelector('#tbl-pending tbody'));
+        renderApproved(); renderDashboardList();
+        alert(`${item.id} approved (demo).`);
+        modal.remove();
+      }
+    }
+  };
+  document.getElementById('modalReject').onclick = ()=>{
+    const reason = prompt('Enter rejection reason:');
+    if(reason){
+      const idx = samplePending.findIndex(x=>x.id===item.id);
+      if(idx>-1){ samplePending.splice(idx,1); renderPendingTable(document.querySelector('#tbl-pending tbody')); renderDashboardList(); alert(`${item.id} rejected (demo). Reason: ${reason}`); modal.remove(); }
+    }
+  };
+}
+
+/* ---------------------------
+   Misc UI hooks (nav mapping)
+   --------------------------- */
+document.querySelectorAll('#nav .item').forEach(it=>{
+  it.addEventListener('click', ()=>{
+    const v = it.dataset.view;
+    // Map nav view names to our view ids (they differ slightly)
+    const map = {
+      'dashboard':'dashboard',
+      'pending':'pending',
+      'approved':'approved',
+      'transactions':'transactions',
+      'departments':'departments',
+      'activity':'activity',
+      'reports':'reports',
+      'notifications':'notifications',
+      'profile':'profile'
+    };
+    showView(map[v] || 'dashboard');
+  });
+});
+
+/* ---------------------------
+   Notes for integrators (where to add real code)
+   ---------------------------
+   - Replace sample arrays at top with fetch() from your backend endpoints.
+     e.g. fetch('/api/pending').then(res=>res.json()).then(data=> samplePending = data; renderPendingTable(...))
+   - Approve / Reject: POST to /api/rfp/:id/approve or /api/rfp/:id/reject (send reason)
+   - Export PDF: use jsPDF client side or call backend /api/rfp/:id/export returning PDF blob
+   - Approved -> Pay: call /api/payment/pay with RFP id and payment method; create transaction record
+   - Transactions list: fetch ledger from /api/transactions
+   - Departments & Activity: fetch respective endpoints
+   - Authentication: protect endpoints and secure API keys
+   - Replace alert()/confirm()/prompt() with proper modals and form validation for production
+   --------------------------- */
+</script>
+</body>
+</html>
